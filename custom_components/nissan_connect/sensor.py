@@ -50,9 +50,12 @@ async def async_setup_entry(hass, config, async_add_entities):
             entities.append(FuelLevelSensor(coordinator, data[vehicle]))
         if data[vehicle].tyre_pressures is not None:
             entities += [TyrePressureSensor(coordinator, data[vehicle], wheel) for wheel in ('fl', 'fr', 'rl', 'rr')]
-        if data[vehicle].internal_temperature is not None:
+        # A car that is off may report no temperature at startup (the Patrol
+        # Y63 reports 0.0), so its temperature service also creates them.
+        has_temperature = Feature.TEMPERATURE in data[vehicle].features
+        if has_temperature or data[vehicle].internal_temperature is not None:
             entities.append(InternalTemperatureSensor(coordinator, data[vehicle]))
-        if data[vehicle].external_temperature is not None:
+        if has_temperature or data[vehicle].external_temperature is not None:
             entities.append(ExternalTemperatureSensor(coordinator, data[vehicle]))
         if Feature.DRIVING_JOURNEY_HISTORY in data[vehicle].features:
             entities += [
