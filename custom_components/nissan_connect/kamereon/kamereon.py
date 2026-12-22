@@ -991,6 +991,7 @@ class Vehicle:
             headers={'Content-Type': 'application/vnd.api+json'}
         )
         body = resp.json()
+        _LOGGER.debug("engine-start %s answered: %s", action.value, body)
         if 'errors' in body:
             raise ValueError(body['errors'])
         return body
@@ -1080,6 +1081,7 @@ class Vehicle:
         if 'errors' in body:
             raise ValueError(body['errors'])
         hvac_data = body['data']['attributes']
+        _LOGGER.debug("hvac-status: %s", hvac_data)
         self.external_temperature = hvac_data.get('externalTemperature')
         self.internal_temperature = hvac_data.get('internalTemperature')
         self.next_target_temperature = hvac_data.get('nextTargetTemperature')
